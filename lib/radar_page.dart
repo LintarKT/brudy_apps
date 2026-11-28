@@ -1,71 +1,86 @@
 import 'package:flutter/material.dart';
 
-const kNavy = Color(0xFF1F2A52);
-const kNavy2 = Color(0xFF3F4BAA);
-const kGrey = Color(0xFF7A8099);
+// 'show' dipakai supaya warna/kelas lain di file-file itu tidak bentrok
+import 'cari_teman.dart' show CariTemanPage;
+import 'dashboard_chat.dart' show DashboardChatPage;
+import 'profil_diri.dart' show ProfilePage;
 
-class RadarUser {
+// ---------- Warna ----------
+const _navy = Color(0xFF1F2A52);
+const _navy2 = Color(0xFF3F4BAA);
+const _grey = Color(0xFF7A8099);
+const _ringLight = Color(0xFFA9B8F0);
+
+// ---------- Data ----------
+class _RadarUser {
   final String name;
   final String skills;
   final int match;
   final int km;
-  final Color color; // warna border avatar
-  final Color light; // warna isi avatar
+  final String image;
+  final Color ring; // warna cincin foto
   final Offset pos; // posisi relatif terhadap pusat radar (-1..1)
 
-  const RadarUser({
+  const _RadarUser({
     required this.name,
     required this.skills,
     required this.match,
     required this.km,
-    required this.color,
-    required this.light,
+    required this.image,
+    required this.ring,
     required this.pos,
   });
 }
 
-const users = [
-  RadarUser(
+// Muncul di radar DAN di daftar bawah
+const _users = [
+  _RadarUser(
     name: 'Phillip Graves',
     skills: 'HTML, CSS',
     match: 90,
     km: 1,
-    color: Color(0xFF1B5BDB),
-    light: Color(0xFF9DB4FF),
+    image: 'assets/images/graves.jpeg',
+    ring: Color(0xFF1B5BDB),
     pos: Offset(0.73, 0.73),
   ),
-  RadarUser(
+  _RadarUser(
     name: 'Kate Laswell',
     skills: 'HTML, CSS, Java Script',
     match: 100,
     km: 3,
-    color: Color(0xFFFFB3B3),
-    light: Color(0xFFFF1111),
+    image: 'assets/images/kate.jpeg',
+    ring: Color(0xFFFFB3B3),
     pos: Offset(0.50, -0.51),
   ),
 ];
 
-// Avatar tambahan yang hanya tampil di radar
-const extraDots = [
-  _Dot(Color(0xFFB8B060), Color(0xFFFFD60A), Offset(-0.70, -0.21)),
-  _Dot(Color(0xFF00A82D), Color(0xFF7CFF9B), Offset(0.05, 0.44)),
+// Hanya muncul di radar (ganti foto sesuai selera)
+const _extraDots = [
+  _RadarUser(
+    name: '',
+    skills: '',
+    match: 0,
+    km: 0,
+    image: 'assets/images/chris.jpeg',
+    ring: Color(0xFFB8B060),
+    pos: Offset(-0.70, -0.21),
+  ),
+  _RadarUser(
+    name: '',
+    skills: '',
+    match: 0,
+    km: 0,
+    image: 'assets/images/xavier.jpeg',
+    ring: Color(0xFF00A82D),
+    pos: Offset(0.05, 0.44),
+  ),
 ];
 
-class _Dot {
-  final Color border, fill;
-  final Offset pos;
-  const _Dot(this.border, this.fill, this.pos);
-}
-
-class RadarPage extends StatefulWidget {
+// =====================================================
+//                    HALAMAN RADAR
+// =====================================================
+class RadarPage extends StatelessWidget {
   const RadarPage({super.key});
-
-  @override
-  State<RadarPage> createState() => _RadarPageState();
-}
-
-class _RadarPageState extends State<RadarPage> {
-  bool radarMode = true;
 
   @override
   Widget build(BuildContext context) {
@@ -90,11 +105,11 @@ class _RadarPageState extends State<RadarPage> {
                 style: TextStyle(
                   fontSize: 40,
                   fontWeight: FontWeight.w800,
-                  color: kNavy,
+                  color: _navy,
                 ),
               ),
               const SizedBox(height: 16),
-              _buildToggle(),
+              _buildToggle(context),
               const SizedBox(height: 16),
               Expanded(child: _buildRadarCard()),
             ],
@@ -103,11 +118,12 @@ class _RadarPageState extends State<RadarPage> {
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       floatingActionButton: _buildFab(),
-      bottomNavigationBar: _buildBottomBar(),
+      bottomNavigationBar: _buildBottomBar(context),
     );
   }
 
-  Widget _buildToggle() {
+  // ---------- Toggle ----------
+  Widget _buildToggle(BuildContext context) {
     Widget item(String text, bool selected, VoidCallback onTap) {
       return Expanded(
         child: GestureDetector(
@@ -116,7 +132,7 @@ class _RadarPageState extends State<RadarPage> {
             height: 46,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: selected ? kNavy : Colors.transparent,
+              color: selected ? _navy : Colors.transparent,
               borderRadius: BorderRadius.circular(30),
             ),
             child: Text(
@@ -124,7 +140,7 @@ class _RadarPageState extends State<RadarPage> {
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
-                color: selected ? Colors.white : kNavy,
+                color: selected ? Colors.white : _navy,
               ),
             ),
           ),
@@ -144,19 +160,19 @@ class _RadarPageState extends State<RadarPage> {
         children: [
           item(
             'Cari Teman',
-            !radarMode,
-            () => setState(() => radarMode = false),
+            false,
+            () => Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (_) => const CariTemanPage()),
+            ),
           ),
-          item(
-            'Dengan Radar',
-            radarMode,
-            () => setState(() => radarMode = true),
-          ),
+          item('Dengan Radar', true, () {}),
         ],
       ),
     );
   }
 
+  // ---------- Panel radar + daftar ----------
   Widget _buildRadarCard() {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 12),
@@ -172,26 +188,27 @@ class _RadarPageState extends State<RadarPage> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 24, 16, 120),
         children: [
-          const RadarView(),
+          const _RadarView(),
           const SizedBox(height: 16),
-          for (final u in users) UserTile(user: u),
+          for (final u in _users) _UserTile(user: u),
         ],
       ),
     );
   }
 
+  // ---------- Tombol tengah ----------
   Widget _buildFab() {
     return Container(
       width: 84,
       height: 84,
       decoration: const BoxDecoration(
         shape: BoxShape.circle,
-        color: Color(0xFFA9B8F0),
+        color: _ringLight,
       ),
       padding: const EdgeInsets.all(7),
       child: FloatingActionButton(
         elevation: 0,
-        backgroundColor: kNavy,
+        backgroundColor: _navy,
         shape: const CircleBorder(),
         onPressed: () {},
         child: const Icon(
@@ -203,33 +220,34 @@ class _RadarPageState extends State<RadarPage> {
     );
   }
 
-  Widget _buildBottomBar() {
+  // ---------- Bottom bar ----------
+  Widget _buildBottomBar(BuildContext context) {
     return Container(
       height: 90,
       decoration: const BoxDecoration(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        gradient: LinearGradient(colors: [kNavy, kNavy2]),
+        gradient: LinearGradient(colors: [_navy, _navy2]),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
           IconButton(
-            onPressed: () {
-              // Navigator.push(context,
-              //   MaterialPageRoute(builder: (_) => const DashboardChat()));
-            },
+            onPressed: () => Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (_) => const DashboardChatPage()),
+            ),
             icon: const Icon(
               Icons.chat_bubble_outline,
               color: Colors.white,
               size: 38,
             ),
           ),
-          const SizedBox(width: 80), // ruang untuk FAB
+          const SizedBox(width: 80), // ruang untuk tombol tengah
           IconButton(
-            onPressed: () {
-              // Navigator.push(context,
-              //   MaterialPageRoute(builder: (_) => const ProfilDiri()));
-            },
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ProfilePage()),
+            ),
             icon: const Icon(
               Icons.account_circle_outlined,
               color: Colors.white,
@@ -242,9 +260,11 @@ class _RadarPageState extends State<RadarPage> {
   }
 }
 
-/// ===== RADAR =====
-class RadarView extends StatelessWidget {
-  const RadarView({super.key});
+// =====================================================
+//                       RADAR
+// =====================================================
+class _RadarView extends StatelessWidget {
+  const _RadarView();
 
   @override
   Widget build(BuildContext context) {
@@ -255,34 +275,32 @@ class RadarView extends StatelessWidget {
           final size = c.maxWidth;
           final center = size / 2;
           final radius = center * 0.95; // radius lingkaran terluar
-          final avatar = size * 0.16;
+          final avatar = size * 0.17;
 
-          Widget place(Offset rel, Widget child) {
+          Widget place(_RadarUser u) {
             return Positioned(
-              left: center + rel.dx * radius - avatar / 2,
-              top: center + rel.dy * radius - avatar / 2,
-              child: SizedBox(width: avatar, height: avatar, child: child),
+              left: center + u.pos.dx * radius - avatar / 2,
+              top: center + u.pos.dy * radius - avatar / 2,
+              child: _PhotoAvatar(image: u.image, ring: u.ring, size: avatar),
             );
           }
 
           return Stack(
             children: [
-              Positioned.fill(child: CustomPaint(painter: RadarPainter())),
-              for (final d in extraDots)
-                place(d.pos, AvatarCircle(border: d.border, fill: d.fill)),
-              for (final u in users)
-                place(u.pos, AvatarCircle(border: u.color, fill: u.light)),
+              Positioned.fill(child: CustomPaint(painter: _RadarPainter())),
+              for (final d in _extraDots) place(d),
+              for (final u in _users) place(u),
               // Pusat (kamu)
               Positioned(
-                left: center - avatar * 0.6,
-                top: center - avatar * 0.6,
+                left: center - avatar * 0.65,
+                top: center - avatar * 0.65,
                 child: Container(
-                  width: avatar * 1.2,
-                  height: avatar * 1.2,
+                  width: avatar * 1.3,
+                  height: avatar * 1.3,
                   padding: const EdgeInsets.all(6),
                   decoration: const BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Color(0xFFA9B8F0),
+                    color: _ringLight,
                   ),
                   child: Container(
                     decoration: const BoxDecoration(
@@ -290,7 +308,7 @@ class RadarView extends StatelessWidget {
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [kNavy, kNavy2],
+                        colors: [_navy, _navy2],
                       ),
                     ),
                     child: const Icon(
@@ -309,11 +327,11 @@ class RadarView extends StatelessWidget {
   }
 }
 
-class RadarPainter extends CustomPainter {
+class _RadarPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = kNavy
+      ..color = _navy
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.2;
     final center = size.center(Offset.zero);
@@ -327,15 +345,15 @@ class RadarPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-class AvatarCircle extends StatelessWidget {
-  final Color border;
-  final Color fill;
-  final double? size;
-  const AvatarCircle({
-    super.key,
-    required this.border,
-    required this.fill,
-    this.size,
+// ---------- Foto bulat dengan cincin berwarna ----------
+class _PhotoAvatar extends StatelessWidget {
+  final String image;
+  final Color ring;
+  final double size;
+  const _PhotoAvatar({
+    required this.image,
+    required this.ring,
+    required this.size,
   });
 
   @override
@@ -343,27 +361,28 @@ class AvatarCircle extends StatelessWidget {
     return Container(
       width: size,
       height: size,
-      padding: const EdgeInsets.all(5),
-      decoration: BoxDecoration(shape: BoxShape.circle, color: border),
-      child: Container(
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [fill, Colors.white.withValues(alpha: 0.6)],
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(shape: BoxShape.circle, color: ring),
+      child: ClipOval(
+        child: Image.asset(
+          image,
+          fit: BoxFit.cover,
+          errorBuilder: (_, _, _) => Container(
+            color: Colors.white,
+            child: const Icon(Icons.person, color: _navy),
           ),
         ),
-        child: const Icon(Icons.person_outline, color: Colors.white, size: 26),
       ),
     );
   }
 }
 
-/// ===== KARTU USER =====
-class UserTile extends StatelessWidget {
-  final RadarUser user;
-  const UserTile({super.key, required this.user});
+// =====================================================
+//                    KARTU USER
+// =====================================================
+class _UserTile extends StatelessWidget {
+  final _RadarUser user;
+  const _UserTile({required this.user});
 
   @override
   Widget build(BuildContext context) {
@@ -377,49 +396,54 @@ class UserTile extends StatelessWidget {
       ),
       child: Row(
         children: [
-          AvatarCircle(border: user.color, fill: user.light, size: 56),
-          const SizedBox(width: 16),
+          _PhotoAvatar(image: user.image, ring: user.ring, size: 56),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  user.name,
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    color: kNavy,
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        user.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          color: _navy,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      '${user.km} KM',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: _navy,
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 2),
                 Text(
                   user.skills,
                   style: const TextStyle(
-                    fontSize: 14,
+                    fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: kGrey,
+                    color: _grey,
                   ),
                 ),
                 Text(
                   'Kecocokan : ${user.match}%',
                   style: const TextStyle(
-                    fontSize: 14,
+                    fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: kGrey,
+                    color: _grey,
                   ),
                 ),
               ],
-            ),
-          ),
-          Align(
-            alignment: Alignment.topRight,
-            child: Text(
-              '${user.km} KM',
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: kNavy,
-              ),
             ),
           ),
         ],

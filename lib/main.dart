@@ -3,9 +3,6 @@ import 'package:flutter/material.dart';
 import 'register.dart';
 import 'dashboard_chat.dart';
 
-import 'register.dart';
-import 'dashboard_chat.dart';
-
 void main() {
   runApp(const BrudyApp());
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'chatroom_page.dart';
 import 'profil_diri.dart';
+import 'cari_teman.dart';
 
 class DashboardChatPage extends StatefulWidget {
   const DashboardChatPage({super.key});
@@ -199,74 +200,75 @@ class _DashboardChatPageState extends State<DashboardChatPage> {
       ),
 
       // ---------- Bottom Navigation Bar Khas Brudy ----------
-      bottomNavigationBar: Stack(
-        clipBehavior: Clip.none,
-        alignment: Alignment.topCenter,
-        children: [
-          Container(
-            height: 70,
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Color(0xFF202F55), Color(0xFF4565B8)],
-              ),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                IconButton(
-                  icon: Icon(
-                    Icons.chat_bubble_outline,
-                    color: _currentIndex == 0 ? Colors.white : Colors.white60,
-                    size: 28,
-                  ),
-                  onPressed: () => setState(() => _currentIndex = 0),
-                ),
-                const SizedBox(
-                  width: 40,
-                ), // Ruang kosong untuk tombol plus melayang
-                IconButton(
-                  icon: Icon(
-                    Icons.person_outline,
-                    color: _currentIndex == 1 ? Colors.white : Colors.white60,
-                    size: 28,
-                  ),
-                  onPressed: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const ProfilePage()),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          // Tombol Lingkaran Plus di Tengah Navigasi Bawah
-          Positioned(
-            top: -22,
-            child: Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: const LinearGradient(
+      bottomNavigationBar: SizedBox(
+        height: 92,
+        child: Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.bottomCenter,
+          children: [
+            Container(
+              height: 70,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
                   colors: [Color(0xFF202F55), Color(0xFF4565B8)],
                 ),
-                border: Border.all(color: Colors.white, width: 2),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.2),
-                    blurRadius: 6,
-                    offset: const Offset(0, 3),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  IconButton(
+                    icon: Icon(
+                      Icons.chat_bubble_outline,
+                      color: _currentIndex == 0 ? Colors.white : Colors.white60,
+                      size: 28,
+                    ),
+                    onPressed: () => setState(() => _currentIndex = 0),
+                  ),
+                  const SizedBox(width: 40),
+                  IconButton(
+                    icon: Icon(
+                      Icons.person_outline,
+                      color: _currentIndex == 1 ? Colors.white : Colors.white60,
+                      size: 28,
+                    ),
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const ProfilePage()),
+                    ),
                   ),
                 ],
               ),
-              child: IconButton(
-                icon: const Icon(Icons.add, color: Colors.white, size: 28),
-                onPressed: () {
-                  // Aksi untuk menambah teman / chat baru
-                },
+            ),
+            Positioned(
+              top: 0,
+              child: Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF202F55), Color(0xFF4565B8)],
+                  ),
+                  border: Border.all(color: Colors.white, width: 2),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.2),
+                      blurRadius: 6,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: IconButton(
+                  icon: const Icon(Icons.add, color: Colors.white, size: 28),
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const CariTemanPage()),
+                  ),
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
