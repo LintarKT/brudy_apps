@@ -153,7 +153,7 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: const Text(
-                        'Hari Ini',
+                        'Kemarin',
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 12,
@@ -249,7 +249,7 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
                               ),
                               child: ClipOval(
                                 child: Image.asset(
-                                  'assets/images/valeria.jpeg', // Ganti dengan foto user yang sedang login
+                                  'assets/images/cat.jpeg',
                                   fit: BoxFit.cover,
                                   errorBuilder: (_, _, _) => const Icon(
                                     Icons.person,

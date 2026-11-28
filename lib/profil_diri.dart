@@ -1,6 +1,3 @@
-// Ganti foto profil dengan menaruh gambar di assets/images/avatar.png
-// (folder assets/images/ sudah terdaftar di pubspec.yaml)
-
 import 'package:flutter/material.dart';
 
 void main() => runApp(const MyApp());
@@ -104,7 +101,7 @@ class _ProfilePageState extends State<ProfilePage> {
       ),
       child: ClipOval(
         child: Image.asset(
-          'assets/images/avatar.png',
+          'assets/images/cat.jpeg',
           fit: BoxFit.cover,
           errorBuilder: (_, _, _) =>
               const Icon(Icons.person, size: 80, color: kNavy),

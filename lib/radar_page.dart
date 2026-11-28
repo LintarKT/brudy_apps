@@ -351,7 +351,7 @@ class AvatarCircle extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [fill, Colors.white.withOpacity(0.6)],
+            colors: [fill, Colors.white.withValues(alpha: 0.6)],
           ),
         ),
         child: const Icon(Icons.person_outline, color: Colors.white, size: 26),
