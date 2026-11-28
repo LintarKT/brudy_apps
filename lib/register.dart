@@ -531,10 +531,14 @@ class _GradientButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const radius = BorderRadius.all(Radius.circular(28));
+
     return Container(
-      height: 60,
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
+      height: 58,
+      clipBehavior: Clip.antiAlias,
+      decoration: const BoxDecoration(
+        borderRadius: radius,
+        gradient: LinearGradient(
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
           colors: [AppColors.gradientStart, AppColors.gradientEnd],
@@ -542,8 +546,10 @@ class _GradientButton extends StatelessWidget {
       ),
       child: Material(
         color: Colors.transparent,
+        borderRadius: radius,
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
-          borderRadius: BorderRadius.circular(30),
+          borderRadius: radius,
           onTap: onPressed,
           child: Center(
             child: isLoading

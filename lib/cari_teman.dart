@@ -220,7 +220,10 @@ class _CariTemanPageState extends State<CariTemanPage> {
         elevation: 0,
         backgroundColor: _navy,
         shape: const CircleBorder(),
-        onPressed: () {},
+        onPressed: () => Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const CariTemanPage()),
+        ),
         child: const Icon(
           Icons.add_comment_outlined,
           color: Colors.white,
@@ -254,7 +257,7 @@ class _CariTemanPageState extends State<CariTemanPage> {
           ),
           const SizedBox(width: 80), // ruang untuk tombol tengah
           IconButton(
-            onPressed: () => Navigator.push(
+            onPressed: () => Navigator.pushReplacement(
               context,
               MaterialPageRoute(builder: (_) => const ProfilePage()),
             ),
