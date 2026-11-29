@@ -1,113 +1,42 @@
-import 'package:brudy_apps/register.dart';
 import 'package:flutter/material.dart';
 
-void main() {
-  runApp(const BrudyApp());
-}
+// 'show' dipakai supaya warna/kelas lain di file-file itu tidak bentrok
+import 'cari_teman.dart' show CariTemanPage;
+import 'chatroom_page.dart' show ChatRoomPage;
+import 'dashboard_chat.dart' show DashboardChatPage;
+import 'profil_diri.dart' show ProfilePage;
 
 // ---------- Warna ----------
-const kNavy = Color(0xFF1F2F57);
-const kNavyDark = Color(0xFF1B2250);
-const kIndigo = Color(0xFF3F4DAE);
+const _navy = Color(0xFF1F2F57);
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class ProfilTemanPage extends StatelessWidget {
+  static const _styles = ['1-on-1', 'Study Group', 'Fokus Sunyi', 'WFC'];
 
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Brudy Apps',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: kIndigo),
-        scaffoldBackgroundColor: Colors.white,
-      ),
-      home: const MatchPager(),
-    );
-  }
-}
-
-// ---------- Model data ----------
-class MatchProfile {
   final String name;
+  final String image;
   final int match;
   final Color ringColor;
-  final List<Color> avatarGradient;
   final List<String> concentrations;
   final String learningStyle;
 
-  const MatchProfile({
+  const ProfilTemanPage({
+    super.key,
     required this.name,
+    required this.image,
     required this.match,
     required this.ringColor,
-    required this.avatarGradient,
     required this.concentrations,
     required this.learningStyle,
   });
-}
-
-const profiles = [
-  MatchProfile(
-    name: 'Phillip Graves',
-    match: 90,
-    ringColor: Color(0xFF1858E0),
-    avatarGradient: [Color(0xFF2D5BFF), Color(0xFFB3B9FF)],
-    concentrations: ['HTML', 'CSS'],
-    learningStyle: '1-on-1',
-  ),
-  MatchProfile(
-    name: 'Kate Laswell',
-    match: 100,
-    ringColor: Color(0xFFFFB3B3),
-    avatarGradient: [Color(0xFFFF0000), Color(0xFFE56B6B)],
-    concentrations: ['Java', 'HTML', 'CSS'],
-    learningStyle: '1-on-1',
-  ),
-];
-
-// ---------- Geser kiri/kanan untuk lihat 2 profil ----------
-class MatchPager extends StatelessWidget {
-  const MatchPager({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return PageView(
-      children: [for (final p in profiles) MatchProfilePage(profile: p)],
-    );
-  }
-}
-
-// ---------- Halaman profil ----------
-class MatchProfilePage extends StatefulWidget {
-  final MatchProfile profile;
-  const MatchProfilePage({super.key, required this.profile});
-
-  @override
-  State<MatchProfilePage> createState() => _MatchProfilePageState();
-}
-
-class _MatchProfilePageState extends State<MatchProfilePage> {
-  static const styles = ['1-on-1', 'Study Group', 'Fokus Sunyi', 'WFC'];
-
-  late List<String> concentrations;
-  late String selectedStyle;
-
-  @override
-  void initState() {
-    super.initState();
-    concentrations = List.of(widget.profile.concentrations);
-    selectedStyle = widget.profile.learningStyle;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final p = widget.profile;
-
     return Scaffold(
       extendBody: true,
-      bottomNavigationBar: const BottomBar(),
+      bottomNavigationBar: _buildBottomBar(context),
       body: Container(
         width: double.infinity,
+        height: double.infinity,
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
@@ -123,194 +52,243 @@ class _MatchProfilePageState extends State<MatchProfilePage> {
         ),
         child: SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 140),
-            child: Column(
-              children: [
-                // Judul + tombol kembali
-                Row(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 120),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 480),
+                child: Column(
                   children: [
-                    IconButton(
-                      onPressed: () => Navigator.maybePop(context),
-                      icon: const Icon(
-                        Icons.arrow_back_ios_new,
-                        color: kNavy,
-                        size: 22,
-                      ),
+                    // ---------- Judul + tombol kembali ----------
+                    Row(
+                      children: [
+                        IconButton(
+                          onPressed: () => Navigator.maybePop(context),
+                          icon: const Icon(
+                            Icons.arrow_back_ios_new,
+                            color: _navy,
+                            size: 22,
+                          ),
+                        ),
+                        Expanded(
+                          child: Text(
+                            name,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.bold,
+                              color: _navy,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 48), // penyeimbang tombol kembali
+                      ],
                     ),
-                    Expanded(
-                      child: Text(
-                        p.name,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.bold,
-                          color: kNavy,
+                    const SizedBox(height: 24),
+
+                    // ---------- Foto dengan cincin ----------
+                    Container(
+                      width: 180,
+                      height: 180,
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: ringColor,
+                      ),
+                      child: ClipOval(
+                        child: Image.asset(
+                          image,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => Container(
+                            color: Colors.white,
+                            child: const Icon(
+                              Icons.person,
+                              color: _navy,
+                              size: 80,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 48), // penyeimbang tombol kembali
-                  ],
-                ),
-                const SizedBox(height: 24),
-
-                // Avatar
-                Container(
-                  width: 180,
-                  height: 180,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: p.ringColor,
-                  ),
-                  alignment: Alignment.center,
-                  child: Container(
-                    width: 152,
-                    height: 152,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: p.avatarGradient,
+                    const SizedBox(height: 16),
+                    Text(
+                      'Kecocokan : $match%',
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: _navy,
                       ),
                     ),
-                    child: const Icon(
-                      Icons.person_outline,
-                      color: Colors.white,
-                      size: 80,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'Kecocokan : ${p.match}%',
-                  style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                    color: kNavy,
-                  ),
-                ),
-                const SizedBox(height: 36),
+                    const SizedBox(height: 36),
 
-                // Judul bagian
-                const Text(
-                  'Academic & Learning',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: kNavy,
-                  ),
-                ),
-                const SizedBox(height: 8),
-
-                // Kartu
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(28),
-                    border: Border.all(color: kNavy, width: 1.2),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const _Label('Konsentrasi Belajar'),
-                      const SizedBox(height: 8),
-                      _PillField(
-                        child: Wrap(
-                          spacing: 6,
-                          runSpacing: 6,
-                          children: [
-                            for (final c in concentrations)
-                              _Chip(
-                                label: c,
-                                onRemove: () =>
-                                    setState(() => concentrations.remove(c)),
-                              ),
-                          ],
-                        ),
+                    // ---------- Academic & Learning ----------
+                    const Text(
+                      'Academic & Learning',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: _navy,
                       ),
-                      const SizedBox(height: 16),
-                      const _Label('Gaya Belajar'),
-                      const SizedBox(height: 8),
-                      _PillField(
-                        child: Wrap(
-                          spacing: 6,
-                          runSpacing: 6,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            for (final s in styles)
-                              s == selectedStyle
-                                  ? _Chip(
-                                      label: s,
-                                      onRemove: () =>
-                                          setState(() => selectedStyle = ''),
-                                    )
-                                  : GestureDetector(
-                                      onTap: () =>
-                                          setState(() => selectedStyle = s),
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 8,
-                                          vertical: 8,
-                                        ),
-                                        child: Text(
-                                          s,
-                                          style: const TextStyle(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w600,
-                                            color: kNavy,
+                    ),
+                    const SizedBox(height: 8),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(28),
+                        border: Border.all(color: _navy, width: 1.2),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const _Label('Konsentrasi Belajar'),
+                          const SizedBox(height: 8),
+                          _PillField(
+                            child: Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: [
+                                for (final c in concentrations) _Chip(label: c),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          const _Label('Gaya Belajar'),
+                          const SizedBox(height: 8),
+                          _PillField(
+                            child: Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                for (final s in _styles)
+                                  s == learningStyle
+                                      ? _Chip(label: s)
+                                      : Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                            vertical: 8,
+                                          ),
+                                          child: Text(
+                                            s,
+                                            style: const TextStyle(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w600,
+                                              color: _navy,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                    ),
-                          ],
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 32),
+
+                    // ---------- Tombol Kirim Pesan ----------
+                    _GradientButton(
+                      text: 'Kirim Pesan',
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => ChatRoomPage(
+                            peerName: name,
+                            peerImage: image,
+                            isOnline: true,
+                          ),
                         ),
                       ),
-                    ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ---------- Bottom bar (sama dengan halaman lain) ----------
+  Widget _buildBottomBar(BuildContext context) {
+    return SizedBox(
+      height: 92,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.bottomCenter,
+        children: [
+          Container(
+            height: 70,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Color(0xFF202F55), Color(0xFF4565B8)],
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                IconButton(
+                  icon: const Icon(
+                    Icons.chat_bubble_outline,
+                    color: Colors.white60,
+                    size: 28,
+                  ),
+                  onPressed: () => Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const DashboardChatPage(),
+                    ),
                   ),
                 ),
-                const SizedBox(height: 32),
-
-                // Tombol Kirim Pesan
-                SizedBox(
-                  width: double.infinity,
-                  height: 64,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(24),
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF1F2F57), Color(0xFF4A69BD)],
-                      ),
-                    ),
-                    child: ElevatedButton(
-                      onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Pesan ke ${p.name}')),
-                        );
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.transparent,
-                        shadowColor: Colors.transparent,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(24),
-                        ),
-                      ),
-                      child: const Text(
-                        'Kirim Pesan',
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
+                const SizedBox(width: 40),
+                IconButton(
+                  icon: const Icon(
+                    Icons.person_outline,
+                    color: Colors.white60,
+                    size: 28,
+                  ),
+                  onPressed: () => Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(builder: (_) => const ProfilePage()),
                   ),
                 ),
               ],
             ),
           ),
-        ),
+          Positioned(
+            top: 0,
+            child: Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF202F55), Color(0xFF4565B8)],
+                ),
+                border: Border.all(color: Colors.white, width: 2),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.2),
+                    blurRadius: 6,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: IconButton(
+                icon: const Icon(
+                  Icons.add_comment_outlined,
+                  color: Colors.white,
+                  size: 28,
+                ),
+                onPressed: () => Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(builder: (_) => const CariTemanPage()),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -327,7 +305,7 @@ class _Label extends StatelessWidget {
     style: const TextStyle(
       fontSize: 17,
       fontWeight: FontWeight.bold,
-      color: kNavy,
+      color: _navy,
     ),
   );
 }
@@ -345,7 +323,7 @@ class _PillField extends StatelessWidget {
       alignment: Alignment.centerLeft,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: kNavy, width: 1.2),
+        border: Border.all(color: _navy, width: 1.2),
       ),
       child: child,
     );
@@ -354,15 +332,14 @@ class _PillField extends StatelessWidget {
 
 class _Chip extends StatelessWidget {
   final String label;
-  final VoidCallback onRemove;
-  const _Chip({required this.label, required this.onRemove});
+  const _Chip({required this.label});
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.only(left: 12, right: 8, top: 7, bottom: 7),
       decoration: BoxDecoration(
-        color: kNavy,
+        color: _navy,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
@@ -377,94 +354,47 @@ class _Chip extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 4),
-          GestureDetector(
-            onTap: onRemove,
-            child: const Icon(Icons.close, color: Colors.white, size: 14),
-          ),
+          const Icon(Icons.close, color: Colors.white, size: 14),
         ],
       ),
     );
   }
 }
 
-// ---------- Bottom bar dengan tombol tengah ----------
-class BottomBar extends StatelessWidget {
-  const BottomBar({super.key});
+class _GradientButton extends StatelessWidget {
+  final String text;
+  final VoidCallback onTap;
+  const _GradientButton({required this.text, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 120,
-      child: Stack(
-        clipBehavior: Clip.none,
-        alignment: Alignment.bottomCenter,
-        children: [
-          Container(
-            height: 90,
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(colors: [kNavyDark, kIndigo]),
-              borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(12),
-                topRight: Radius.circular(12),
-              ),
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 48),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                IconButton(
-                  onPressed: () {},
-                  icon: const Icon(
-                    Icons.chat_bubble_outline,
-                    color: Colors.white,
-                    size: 34,
-                  ),
-                ),
-                IconButton(
-                  onPressed: () {},
-                  icon: const Icon(
-                    Icons.account_circle_outlined,
-                    color: Colors.white,
-                    size: 38,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          // Tombol tengah
-          Positioned(
-            top: 0,
-            child: Container(
-              width: 80,
-              height: 80,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                color: Color(0xFFAEB8F0),
-              ),
-              alignment: Alignment.center,
-              child: Container(
-                width: 66,
-                height: 66,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [kNavyDark, kIndigo],
-                  ),
-                ),
-                child: IconButton(
-                  onPressed: () {},
-                  icon: const Icon(
-                    Icons.add_comment_outlined,
-                    color: Colors.white,
-                    size: 32,
-                  ),
-                ),
+    const radius = BorderRadius.all(Radius.circular(24));
+
+    return Container(
+      width: double.infinity,
+      height: 64,
+      clipBehavior: Clip.antiAlias,
+      decoration: const BoxDecoration(
+        borderRadius: radius,
+        gradient: LinearGradient(
+          colors: [Color(0xFF1F2F57), Color(0xFF4A69BD)],
+        ),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          child: Center(
+            child: Text(
+              text,
+              style: const TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
               ),
             ),
           ),
-        ],
+        ),
       ),
     );
   }

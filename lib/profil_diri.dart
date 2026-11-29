@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'cari_teman.dart' show CariTemanPage;
+import 'dashboard_chat.dart' show DashboardChatPage;
+
 void main() => runApp(const MyApp());
 
 const kNavy = Color(0xFF1F2A5C);
@@ -279,70 +282,81 @@ class _BottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      clipBehavior: Clip.none,
-      alignment: Alignment.topCenter,
-      children: [
-        Container(
-          height: 70,
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [Color(0xFF202F55), Color(0xFF4565B8)],
-            ),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              IconButton(
-                icon: const Icon(
-                  Icons.chat_bubble_outline,
-                  color: Colors.white60,
-                  size: 28,
-                ),
-                onPressed: () => Navigator.maybePop(context),
-              ),
-              const SizedBox(width: 40),
-              IconButton(
-                icon: const Icon(
-                  Icons.person_outline,
-                  color: Colors.white,
-                  size: 28,
-                ),
-                onPressed: () {},
-              ),
-            ],
-          ),
-        ),
-        Positioned(
-          top: -22,
-          child: Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: const LinearGradient(
+    return SizedBox(
+      height: 92, // memberi ruang agar seluruh tombol bisa diketuk
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.bottomCenter,
+        children: [
+          Container(
+            height: 70,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
                 colors: [Color(0xFF202F55), Color(0xFF4565B8)],
               ),
-              border: Border.all(color: Colors.white, width: 2),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.2),
-                  blurRadius: 6,
-                  offset: const Offset(0, 3),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                IconButton(
+                  icon: const Icon(
+                    Icons.chat_bubble_outline,
+                    color: Colors.white60,
+                    size: 28,
+                  ),
+                  onPressed: () => Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const DashboardChatPage(),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 40),
+                IconButton(
+                  icon: const Icon(
+                    Icons.person_outline,
+                    color: Colors.white,
+                    size: 28,
+                  ),
+                  onPressed: () {}, // sudah di halaman profil
                 ),
               ],
             ),
-            child: IconButton(
-              icon: const Icon(
-                Icons.add_comment_outlined,
-                color: Colors.white,
-                size: 28,
+          ),
+          Positioned(
+            top: 0,
+            child: Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF202F55), Color(0xFF4565B8)],
+                ),
+                border: Border.all(color: Colors.white, width: 2),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.2),
+                    blurRadius: 6,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
               ),
-              onPressed: () {},
+              child: IconButton(
+                icon: const Icon(
+                  Icons.add_comment_outlined,
+                  color: Colors.white,
+                  size: 28,
+                ),
+                onPressed: () => Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(builder: (_) => const CariTemanPage()),
+                ),
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

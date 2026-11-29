@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'register.dart';
 import 'dashboard_chat.dart';
+import 'halaman_awal.dart';
 
 void main() {
   runApp(const BrudyApp());
@@ -29,7 +30,7 @@ class BrudyApp extends StatelessWidget {
         useMaterial3: true,
         scaffoldBackgroundColor: AppColors.background,
       ),
-      home: const LoginPage(),
+      home: const HalamanAwalPage(),
     );
   }
 }
@@ -75,12 +76,9 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   void _goToRegister() {
-    // TODO: Navigator.push(context, MaterialPageRoute(builder: (_) => const RegisterPage()));
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => const RegisterPage(),
-      ), // MaterialPageRoute
+      MaterialPageRoute(builder: (context) => const RegisterPage()),
     );
   }
 

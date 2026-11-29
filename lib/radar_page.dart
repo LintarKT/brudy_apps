@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'cari_teman.dart' show CariTemanPage;
 import 'dashboard_chat.dart' show DashboardChatPage;
 import 'profil_diri.dart' show ProfilePage;
+import 'profil_teman.dart' show ProfilTemanPage;
 
 // ---------- Warna ----------
 const _navy = Color(0xFF1F2A52);
@@ -20,6 +21,8 @@ class _RadarUser {
   final String image;
   final Color ring; // warna cincin foto
   final Offset pos; // posisi relatif terhadap pusat radar (-1..1)
+  final List<String> concentrations; // tampil di halaman profil
+  final String learningStyle; // tampil di halaman profil
 
   const _RadarUser({
     required this.name,
@@ -29,10 +32,12 @@ class _RadarUser {
     required this.image,
     required this.ring,
     required this.pos,
+    this.concentrations = const [],
+    this.learningStyle = '',
   });
 }
 
-// Muncul di radar DAN di daftar bawah
+// Muncul di radar DAN di daftar bawah (bisa diketuk)
 const _users = [
   _RadarUser(
     name: 'Phillip Graves',
@@ -42,6 +47,8 @@ const _users = [
     image: 'assets/images/graves.jpeg',
     ring: Color(0xFF1B5BDB),
     pos: Offset(0.73, 0.73),
+    concentrations: ['HTML', 'CSS'],
+    learningStyle: '1-on-1',
   ),
   _RadarUser(
     name: 'Kate Laswell',
@@ -51,6 +58,8 @@ const _users = [
     image: 'assets/images/kate.jpeg',
     ring: Color(0xFFFFB3B3),
     pos: Offset(0.50, -0.51),
+    concentrations: ['Java', 'HTML', 'CSS'],
+    learningStyle: '1-on-1',
   ),
 ];
 
@@ -76,6 +85,23 @@ const _extraDots = [
   ),
 ];
 
+// Buka halaman profil kecocokan
+void _openProfile(BuildContext context, _RadarUser u) {
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (_) => ProfilTemanPage(
+        name: u.name,
+        image: u.image,
+        match: u.match,
+        ringColor: u.ring,
+        concentrations: u.concentrations,
+        learningStyle: u.learningStyle,
+      ),
+    ),
+  );
+}
+
 // =====================================================
 //                    HALAMAN RADAR
 // =====================================================
@@ -85,6 +111,7 @@ class RadarPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBody: true,
       body: Container(
         width: double.infinity,
         height: double.infinity,
@@ -115,7 +142,6 @@ class RadarPage extends StatelessWidget {
           ),
         ),
       ),
-
       bottomNavigationBar: _buildBottomBar(context),
     );
   }
@@ -184,9 +210,15 @@ class RadarPage extends StatelessWidget {
         ),
       ),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 100),
         children: [
-          const _RadarView(),
+          // Radar dibatasi lebarnya supaya tidak membengkak di layar lebar
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 340),
+              child: const _RadarView(),
+            ),
+          ),
           const SizedBox(height: 16),
           for (final u in _users) _UserTile(user: u),
         ],
@@ -194,7 +226,7 @@ class RadarPage extends StatelessWidget {
     );
   }
 
-  // ---------- Bottom bar (sama dengan dashboard) ----------
+  // ---------- Bottom bar ----------
   Widget _buildBottomBar(BuildContext context) {
     return SizedBox(
       height: 92,
@@ -292,11 +324,14 @@ class _RadarView extends StatelessWidget {
           final radius = center * 0.95; // radius lingkaran terluar
           final avatar = size * 0.17;
 
-          Widget place(_RadarUser u) {
+          Widget place(_RadarUser u, {bool tappable = false}) {
             return Positioned(
               left: center + u.pos.dx * radius - avatar / 2,
               top: center + u.pos.dy * radius - avatar / 2,
-              child: _PhotoAvatar(image: u.image, ring: u.ring, size: avatar),
+              child: GestureDetector(
+                onTap: tappable ? () => _openProfile(context, u) : null,
+                child: _PhotoAvatar(image: u.image, ring: u.ring, size: avatar),
+              ),
             );
           }
 
@@ -304,7 +339,7 @@ class _RadarView extends StatelessWidget {
             children: [
               Positioned.fill(child: CustomPaint(painter: _RadarPainter())),
               for (final d in _extraDots) place(d),
-              for (final u in _users) place(u),
+              for (final u in _users) place(u, tappable: true),
               // Pusat (kamu)
               Positioned(
                 left: center - avatar * 0.65,
@@ -393,7 +428,7 @@ class _PhotoAvatar extends StatelessWidget {
 }
 
 // =====================================================
-//                    KARTU USER
+//              KARTU USER (BISA DIKETUK)
 // =====================================================
 class _UserTile extends StatelessWidget {
   final _RadarUser user;
@@ -401,67 +436,70 @@ class _UserTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.grey.shade500),
-      ),
-      child: Row(
-        children: [
-          _PhotoAvatar(image: user.image, ring: user.ring, size: 56),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        user.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+    return GestureDetector(
+      onTap: () => _openProfile(context, user),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: Colors.grey.shade500),
+        ),
+        child: Row(
+          children: [
+            _PhotoAvatar(image: user.image, ring: user.ring, size: 56),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          user.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: _navy,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        '${user.km} KM',
                         style: const TextStyle(
-                          fontSize: 16,
+                          fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: _navy,
                         ),
                       ),
-                    ),
-                    Text(
-                      '${user.km} KM',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: _navy,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  user.skills,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: _grey,
+                    ],
                   ),
-                ),
-                Text(
-                  'Kecocokan : ${user.match}%',
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: _grey,
+                  const SizedBox(height: 2),
+                  Text(
+                    user.skills,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: _grey,
+                    ),
                   ),
-                ),
-              ],
+                  Text(
+                    'Kecocokan : ${user.match}%',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: _grey,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
