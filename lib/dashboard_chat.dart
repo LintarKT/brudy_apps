@@ -259,7 +259,11 @@ class _DashboardChatPageState extends State<DashboardChatPage> {
                   ],
                 ),
                 child: IconButton(
-                  icon: const Icon(Icons.add, color: Colors.white, size: 28),
+                  icon: const Icon(
+                    Icons.add_comment_outlined,
+                    color: Colors.white,
+                    size: 28,
+                  ),
                   onPressed: () => Navigator.push(
                     context,
                     MaterialPageRoute(builder: (_) => const CariTemanPage()),

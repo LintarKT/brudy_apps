@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-
 void main() => runApp(const MyApp());
 
 const kNavy = Color(0xFF1F2A5C);
@@ -334,7 +333,11 @@ class _BottomBar extends StatelessWidget {
               ],
             ),
             child: IconButton(
-              icon: const Icon(Icons.add, color: Colors.white, size: 28),
+              icon: const Icon(
+                Icons.add_comment_outlined,
+                color: Colors.white,
+                size: 28,
+              ),
               onPressed: () {},
             ),
           ),
