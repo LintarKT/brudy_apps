@@ -85,7 +85,6 @@ class RadarPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      extendBody: true,
       body: Container(
         width: double.infinity,
         height: double.infinity,
@@ -99,11 +98,11 @@ class RadarPage extends StatelessWidget {
         child: SafeArea(
           child: Column(
             children: [
-              const SizedBox(height: 24),
+              const SizedBox(height: 16),
               const Text(
                 'BRUDY',
                 style: TextStyle(
-                  fontSize: 40,
+                  fontSize: 28,
                   fontWeight: FontWeight.w800,
                   color: _navy,
                 ),
@@ -116,8 +115,7 @@ class RadarPage extends StatelessWidget {
           ),
         ),
       ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      floatingActionButton: _buildFab(),
+
       bottomNavigationBar: _buildBottomBar(context),
     );
   }
@@ -129,16 +127,16 @@ class RadarPage extends StatelessWidget {
         child: GestureDetector(
           onTap: onTap,
           child: Container(
-            height: 46,
+            height: 38,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: selected ? _navy : Colors.transparent,
-              borderRadius: BorderRadius.circular(30),
+              borderRadius: BorderRadius.circular(24),
             ),
             child: Text(
               text,
               style: TextStyle(
-                fontSize: 18,
+                fontSize: 14,
                 fontWeight: FontWeight.w600,
                 color: selected ? Colors.white : _navy,
               ),
@@ -150,10 +148,10 @@ class RadarPage extends StatelessWidget {
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 24),
-      padding: const EdgeInsets.all(5),
+      padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: BorderRadius.circular(24),
         border: Border.all(color: Colors.grey.shade500),
       ),
       child: Row(
@@ -177,7 +175,7 @@ class RadarPage extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(50)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(40)),
         border: Border.all(color: Colors.grey.shade400),
         gradient: const LinearGradient(
           begin: Alignment.topCenter,
@@ -186,7 +184,7 @@ class RadarPage extends StatelessWidget {
         ),
       ),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 24, 16, 120),
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
         children: [
           const _RadarView(),
           const SizedBox(height: 16),
@@ -196,62 +194,79 @@ class RadarPage extends StatelessWidget {
     );
   }
 
-  // ---------- Tombol tengah ----------
-  Widget _buildFab() {
-    return Container(
-      width: 84,
-      height: 84,
-      decoration: const BoxDecoration(
-        shape: BoxShape.circle,
-        color: _ringLight,
-      ),
-      padding: const EdgeInsets.all(7),
-      child: FloatingActionButton(
-        elevation: 0,
-        backgroundColor: _navy,
-        shape: const CircleBorder(),
-        onPressed: () {},
-        child: const Icon(
-          Icons.add_comment_outlined,
-          color: Colors.white,
-          size: 32,
-        ),
-      ),
-    );
-  }
-
-  // ---------- Bottom bar ----------
+  // ---------- Bottom bar (sama dengan dashboard) ----------
   Widget _buildBottomBar(BuildContext context) {
-    return Container(
-      height: 90,
-      decoration: const BoxDecoration(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        gradient: LinearGradient(colors: [_navy, _navy2]),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
+    return SizedBox(
+      height: 92,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.bottomCenter,
         children: [
-          IconButton(
-            onPressed: () => Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (_) => const DashboardChatPage()),
+          Container(
+            height: 70,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Color(0xFF202F55), Color(0xFF4565B8)],
+              ),
             ),
-            icon: const Icon(
-              Icons.chat_bubble_outline,
-              color: Colors.white,
-              size: 38,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                IconButton(
+                  icon: const Icon(
+                    Icons.chat_bubble_outline,
+                    color: Colors.white60,
+                    size: 28,
+                  ),
+                  onPressed: () => Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const DashboardChatPage(),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 40),
+                IconButton(
+                  icon: const Icon(
+                    Icons.person_outline,
+                    color: Colors.white60,
+                    size: 28,
+                  ),
+                  onPressed: () => Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(builder: (_) => const ProfilePage()),
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(width: 80), // ruang untuk tombol tengah
-          IconButton(
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const ProfilePage()),
-            ),
-            icon: const Icon(
-              Icons.account_circle_outlined,
-              color: Colors.white,
-              size: 42,
+          Positioned(
+            top: 0,
+            child: Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF202F55), Color(0xFF4565B8)],
+                ),
+                border: Border.all(color: Colors.white, width: 2),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.2),
+                    blurRadius: 6,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: IconButton(
+                icon: const Icon(
+                  Icons.add_comment_outlined,
+                  color: Colors.white,
+                  size: 28,
+                ),
+                onPressed: () {},
+              ),
             ),
           ),
         ],
@@ -297,7 +312,7 @@ class _RadarView extends StatelessWidget {
                 child: Container(
                   width: avatar * 1.3,
                   height: avatar * 1.3,
-                  padding: const EdgeInsets.all(6),
+                  padding: const EdgeInsets.all(5),
                   decoration: const BoxDecoration(
                     shape: BoxShape.circle,
                     color: _ringLight,
@@ -314,7 +329,7 @@ class _RadarView extends StatelessWidget {
                     child: const Icon(
                       Icons.groups_2_outlined,
                       color: Colors.white,
-                      size: 30,
+                      size: 26,
                     ),
                   ),
                 ),
@@ -361,7 +376,7 @@ class _PhotoAvatar extends StatelessWidget {
     return Container(
       width: size,
       height: size,
-      padding: const EdgeInsets.all(4),
+      padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(shape: BoxShape.circle, color: ring),
       child: ClipOval(
         child: Image.asset(
@@ -397,7 +412,7 @@ class _UserTile extends StatelessWidget {
       child: Row(
         children: [
           _PhotoAvatar(image: user.image, ring: user.ring, size: 56),
-          const SizedBox(width: 14),
+          const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -410,7 +425,7 @@ class _UserTile extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 18,
+                          fontSize: 16,
                           fontWeight: FontWeight.w700,
                           color: _navy,
                         ),
@@ -419,7 +434,7 @@ class _UserTile extends StatelessWidget {
                     Text(
                       '${user.km} KM',
                       style: const TextStyle(
-                        fontSize: 13,
+                        fontSize: 12,
                         fontWeight: FontWeight.w700,
                         color: _navy,
                       ),
