@@ -86,11 +86,11 @@ class _CariTemanPageState extends State<CariTemanPage> {
         child: SafeArea(
           child: Column(
             children: [
-              const SizedBox(height: 24),
+              const SizedBox(height: 16),
               const Text(
                 'BRUDY',
                 style: TextStyle(
-                  fontSize: 40,
+                  fontSize: 28,
                   fontWeight: FontWeight.w800,
                   color: _navy,
                 ),
@@ -105,11 +105,11 @@ class _CariTemanPageState extends State<CariTemanPage> {
                     ? const Center(
                         child: Text(
                           'Teman tidak ditemukan',
-                          style: TextStyle(color: _grey, fontSize: 16),
+                          style: TextStyle(color: _grey, fontSize: 14),
                         ),
                       )
                     : ListView.builder(
-                        padding: const EdgeInsets.fromLTRB(24, 8, 24, 120),
+                        padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
                         itemCount: list.length,
                         itemBuilder: (_, i) => _FriendCard(
                           friend: list[i],
@@ -126,8 +126,7 @@ class _CariTemanPageState extends State<CariTemanPage> {
           ),
         ),
       ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      floatingActionButton: _buildFab(),
+
       bottomNavigationBar: _buildBottomBar(),
     );
   }
@@ -139,16 +138,16 @@ class _CariTemanPageState extends State<CariTemanPage> {
         child: GestureDetector(
           onTap: onTap,
           child: Container(
-            height: 46,
+            height: 38,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: selected ? _navy : Colors.transparent,
-              borderRadius: BorderRadius.circular(30),
+              borderRadius: BorderRadius.circular(24),
             ),
             child: Text(
               text,
               style: TextStyle(
-                fontSize: 18,
+                fontSize: 14,
                 fontWeight: FontWeight.w600,
                 color: selected ? Colors.white : _navy,
               ),
@@ -160,10 +159,10 @@ class _CariTemanPageState extends State<CariTemanPage> {
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 24),
-      padding: const EdgeInsets.all(5),
+      padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: BorderRadius.circular(24),
         border: Border.all(color: Colors.grey.shade500),
       ),
       child: Row(
@@ -189,16 +188,16 @@ class _CariTemanPageState extends State<CariTemanPage> {
       margin: const EdgeInsets.symmetric(horizontal: 24),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(24),
         border: Border.all(color: Colors.grey.shade500),
       ),
       child: TextField(
         controller: _searchC,
         onChanged: (v) => setState(() => _query = v),
-        style: const TextStyle(color: _navy, fontSize: 16),
+        style: const TextStyle(color: _navy, fontSize: 14),
         cursorColor: _navy,
         decoration: const InputDecoration(
-          prefixIcon: Icon(Icons.search, color: _navy, size: 28),
+          prefixIcon: Icon(Icons.search, color: _navy, size: 24),
           border: InputBorder.none,
           contentPadding: EdgeInsets.symmetric(vertical: 12),
         ),
@@ -206,65 +205,82 @@ class _CariTemanPageState extends State<CariTemanPage> {
     );
   }
 
-  // ---------- Tombol tengah ----------
-  Widget _buildFab() {
-    return Container(
-      width: 84,
-      height: 84,
-      decoration: const BoxDecoration(
-        shape: BoxShape.circle,
-        color: Color(0xFFA9B8F0),
-      ),
-      padding: const EdgeInsets.all(7),
-      child: FloatingActionButton(
-        elevation: 0,
-        backgroundColor: _navy,
-        shape: const CircleBorder(),
-        onPressed: () => Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (_) => const CariTemanPage()),
-        ),
-        child: const Icon(
-          Icons.add_comment_outlined,
-          color: Colors.white,
-          size: 32,
-        ),
-      ),
-    );
-  }
-
-  // ---------- Bottom bar ----------
+  // ---------- Bottom bar (sama dengan dashboard) ----------
   Widget _buildBottomBar() {
-    return Container(
-      height: 90,
-      decoration: const BoxDecoration(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        gradient: LinearGradient(colors: [_navy, _navy2]),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
+    return SizedBox(
+      height: 92,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.bottomCenter,
         children: [
-          IconButton(
-            onPressed: () => Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (_) => const DashboardChatPage()),
+          Container(
+            height: 70,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Color(0xFF202F55), Color(0xFF4565B8)],
+              ),
             ),
-            icon: const Icon(
-              Icons.chat_bubble_outline,
-              color: Colors.white,
-              size: 38,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                IconButton(
+                  icon: const Icon(
+                    Icons.chat_bubble_outline,
+                    color: Colors.white60,
+                    size: 28,
+                  ),
+                  onPressed: () => Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const DashboardChatPage(),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 40),
+                IconButton(
+                  icon: const Icon(
+                    Icons.person_outline,
+                    color: Colors.white60,
+                    size: 28,
+                  ),
+                  onPressed: () => Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(builder: (_) => const ProfilePage()),
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(width: 80), // ruang untuk tombol tengah
-          IconButton(
-            onPressed: () => Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (_) => const ProfilePage()),
-            ),
-            icon: const Icon(
-              Icons.account_circle_outlined,
-              color: Colors.white,
-              size: 42,
+          Positioned(
+            top: 0,
+            child: Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF202F55), Color(0xFF4565B8)],
+                ),
+                border: Border.all(color: Colors.white, width: 2),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.2),
+                    blurRadius: 6,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: IconButton(
+                icon: const Icon(
+                  Icons.add_comment_outlined,
+                  color: Colors.white,
+                  size: 28,
+                ),
+                onPressed: () => Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(builder: (_) => const CariTemanPage()),
+                ),
+              ),
             ),
           ),
         ],
@@ -285,19 +301,19 @@ class _FriendCard extends StatelessWidget {
       onTap: onTap,
       child: Container(
         margin: const EdgeInsets.only(bottom: 16),
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(24),
           border: Border.all(color: Colors.grey.shade600),
         ),
         child: Row(
           children: [
             // Foto dengan cincin gradasi
             Container(
-              width: 82,
-              height: 82,
-              padding: const EdgeInsets.all(4),
+              width: 56,
+              height: 56,
+              padding: const EdgeInsets.all(3),
               decoration: const BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: LinearGradient(
@@ -312,7 +328,7 @@ class _FriendCard extends StatelessWidget {
                   fit: BoxFit.cover,
                   errorBuilder: (_, _, _) => Container(
                     color: Colors.white,
-                    child: const Icon(Icons.person, color: _navy, size: 36),
+                    child: const Icon(Icons.person, color: _navy, size: 28),
                   ),
                 ),
               ),
@@ -327,18 +343,18 @@ class _FriendCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 22,
+                      fontSize: 16,
                       fontWeight: FontWeight.w700,
                       color: _navy,
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 4),
                   Text(
                     friend.skills,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 15,
+                      fontSize: 13,
                       fontWeight: FontWeight.w600,
                       color: _grey,
                     ),
@@ -353,7 +369,7 @@ class _FriendCard extends StatelessWidget {
                 friend.time,
                 textAlign: TextAlign.left,
                 style: const TextStyle(
-                  fontSize: 14,
+                  fontSize: 11,
                   fontWeight: FontWeight.w600,
                   color: _navy,
                   height: 1.1,
