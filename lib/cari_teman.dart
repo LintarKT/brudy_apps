@@ -8,7 +8,6 @@ import 'radar_page.dart'
 
 // ---------- Warna ----------
 const _navy = Color(0xFF1F2A52);
-const _navy2 = Color(0xFF3F4BAA);
 const _periwinkle = Color(0xFF8E9EEB);
 const _grey = Color(0xFF7A8099);
 
